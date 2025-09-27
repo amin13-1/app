@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الموقع الرئيسي - تطبيقاتنا</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 20px; text-align: center; }
+        h1 { color: #444; }
+        #apps-list { display: flex; flex-direction: column; align-items: center; margin-top: 30px; }
+        .app-item { background-color: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 15px 20px; margin-bottom: 10px; width: 80%; max-width: 500px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: right; transition: transform 0.2s; }
+        .app-item:hover { transform: translateY(-3px); }
+        .app-item a { text-decoration: none; color: #007BFF; font-weight: bold; font-size: 1.2em; }
+        #loading { font-size: 1.1em; color: #888; }
+    </style>
+</head>
+<body>
+
+    <h1>قائمة التطبيقات المتاحة</h1>
+    <div id="apps-list">
+        <p id="loading">جاري تحميل التطبيقات...</p>
+        <!-- سيتم إضافة التطبيقات هنا بشكل تلقائي -->
+    </div>
+
+    <!-- Firebase SDK and Configuration -->
+    <script type="module">
+        // استيراد الدوال اللازمة من SDK
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+        import { getFirestore, collection, query, onSnapshot } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+
+        // تهيئة Firebase الخاصة بك - تم لصقها هنا
+        const firebaseConfig = {
+            apiKey: "AIzaSyCePEogFLJw2DKcxZC-fHwt85VB1OzJMPg",
+            authDomain: "amin-7ad59.firebaseapp.com",
+            databaseURL: "https://amin-7ad59-default-rtdb.firebaseio.com",
+            projectId: "amin-7ad59",
+            storageBucket: "amin-7ad59.appspot.com",
+            messagingSenderId: "389094645893",
+            appId: "1:389094645893:web:b1d931af5f59467e0c89ec",
+            measurementId: "G-KTR46W9FED"
+        };
+
+        // تهيئة تطبيق Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // جلب وعرض التطبيقات
+        const appsList = document.getElementById('apps-list');
+        const loadingMessage = document.getElementById('loading');
+
+        const q = query(collection(db, "apps"));
+        onSnapshot(q, (querySnapshot) => {
+            // مسح القائمة القديمة قبل عرض القائمة المحدثة
+            appsList.innerHTML = '';
+            
+            if (querySnapshot.empty) {
+                loadingMessage.innerText = 'لا توجد تطبيقات مضافة حاليًا.';
+                appsList.appendChild(loadingMessage);
+            } else {
+                querySnapshot.forEach((doc) => {
+                    const appData = doc.data();
+                    const appItem = document.createElement('div');
+                    appItem.classList.add('app-item');
+                    appItem.innerHTML = `<a href="${appData.link}" target="_blank">${appData.name}</a>`;
+                    appsList.appendChild(appItem);
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
